@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="styles.css?v=plain-controls">
   <link rel="stylesheet" href="logo-fix.css?v=booking-admin">
   <script src="app.js?v=booking" defer></script>
+  <style>#sandbox-checkout[hidden] { display: none; }</style>
+  <script src="stitch-sandbox.js" type="module"></script>
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -43,6 +45,24 @@
         <article><span>Exclusive</span><strong>Quote</strong><p>Discuss availability and usage directly.</p></article>
         <p class="catalogue-note">Online purchases are not open yet. Final files, usage limits and licence wording will be shown before payment.</p>
       </div>
+    </section>
+    <section class="beat-shop-licences" id="sandbox-checkout" aria-labelledby="sandbox-checkout-title" hidden>
+      <form id="sandbox-checkout-form">
+        <h2 id="sandbox-checkout-title">Test beat checkout</h2>
+        <p>Stitch sandbox. Use a test card. No beat files are delivered from a test order.</p>
+        <p><label for="sandbox-beat">Beat</label> <select id="sandbox-beat" name="beat" required></select></p>
+        <p><label for="sandbox-lease">Licence</label>
+          <select id="sandbox-lease" name="lease" required>
+            <option value="mp3">MP3 lease · R249</option>
+            <option value="wav">WAV lease · R349</option>
+            <option value="trackout">Trackout lease · R999</option>
+          </select>
+        </p>
+        <p><label for="sandbox-code">Test access code</label> <input id="sandbox-code" name="code" type="password" required></p>
+        <p><a href="beat-licensing.html">Read the beat licence terms</a></p>
+        <button type="submit" class="button">Continue to Stitch test checkout</button>
+        <p id="sandbox-checkout-status" role="status"></p>
+      </form>
     </section>
   </main>
 
