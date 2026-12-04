@@ -1,3 +1,4 @@
+import { mountBeatDownloads } from './beat-downloads.js';
 import { projectUrl, publishableKey } from './account-config.js';
 import { studioBundles, bundleSessionLabel } from './booking-bundles.js';
 import { createOpenDaysPicker } from './open-days.js';
@@ -346,6 +347,7 @@ if (!projectUrl || !publishableKey) {
   try {
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
     client = createClient(projectUrl, publishableKey);
+    mountBeatDownloads(client);
     datePicker = createOpenDaysPicker(client);
     workspace = createProjectWorkspace(client);
     client.auth.onAuthStateChange((event, nextSession) => {
