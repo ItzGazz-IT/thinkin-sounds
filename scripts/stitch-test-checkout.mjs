@@ -41,7 +41,7 @@ async function main() {
   });
   if (typeof accessToken !== 'string' || !accessToken) throw new Error('Stitch did not return an access token.');
 
-  const merchantReference = `thinkin-sounds-test-${randomUUID()}`;
+  const merchantReference = `ts-test-${randomUUID()}`;
   const { payment } = await post('/api/v1/payment-links', {
     amount: 5000,
     payerName: 'Thinkin Sounds Test',
