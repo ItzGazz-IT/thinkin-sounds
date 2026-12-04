@@ -23,7 +23,14 @@ def post(path, fields, token = nil)
   response = Net::HTTP.start(uri.host, uri.port, use_ssl: true, open_timeout: 10, read_timeout: 15) do |http|
     http.request(request)
   end
-  raise "Stitch #{path} returned HTTP #{response.code}." unless response.is_a?(Net::HTTPSuccess)
+  unless response.is_a?(Net::HTTPSuccess)
+    message = "Stitch #{path} returned HTTP #{response.code}."
+    if path == '/api/v1/payment-links' && response.code == '400' && !response.body.to_s.empty?
+      detail = response.body.to_s.gsub(token, '[redacted]').gsub(/[[:cntrl:]]/, ' ')
+      message += " Validation response: #{detail[0, 2000]}"
+    end
+    raise message
+  end
   result = JSON.parse(response.body)
   raise 'Stitch did not confirm success.' unless result['success'] == true && result['data'].is_a?(Hash)
   result['data']
