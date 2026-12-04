@@ -46,7 +46,7 @@ begin
   secret = prompt('Stitch test client secret: ', secret: true)
   token = post('/api/v1/token', {clientId: client_id, clientSecret: secret, scope: 'client_paymentrequest'})['accessToken']
   raise 'Stitch did not return an access token.' unless token.is_a?(String) && !token.empty?
-  reference = "thinkin-sounds-test-#{SecureRandom.uuid}"
+  reference = "ts-test-#{SecureRandom.uuid}"
   payment = post('/api/v1/payment-links', {amount: 5000, payerName: 'Thinkin Sounds Test', merchantReference: reference}, token)['payment']
   unless payment.is_a?(Hash) && payment['id'] && payment['amount'] == 5000 && payment['status'] == 'PENDING'
     raise 'Stitch returned an unexpected payment link result.'
