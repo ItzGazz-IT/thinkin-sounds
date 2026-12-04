@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="logo-fix.css?v=plain-controls">
   <link rel="stylesheet" href="account.css?v=project-feedback">
   <link rel="stylesheet" href="admin-calendar.css">
-  <script type="module" src="account.js?v=project-feedback"></script>
+  <script type="module" src="account.js?v=beat-downloads"></script>
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -94,6 +94,12 @@
       <ul id="booking-list" class="account-bookings"></ul>
     </section>
     <p><a href="index.html#contact">Contact the studio</a> · <a href="booking-terms.html">Booking terms</a> · <a href="privacy.html">Privacy</a></p>
+    <section id="beat-downloads" class="account-panel" hidden aria-labelledby="beat-downloads-title">
+      <h2 id="beat-downloads-title">Your beat downloads</h2>
+      <p role="status"></p>
+      <ul></ul>
+      <button class="account-text-button" type="button" data-refresh-downloads>Refresh orders</button>
+    </section>
   </main>
   <dialog class="decline-dialog workspace-dialog" id="project-workspace-dialog" aria-labelledby="project-workspace-title">
     <div class="workspace-dialog-inner">
