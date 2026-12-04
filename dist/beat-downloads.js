@@ -16,13 +16,13 @@ export async function beatAction(session, payload) {
   return result;
 }
 
-const panel = document.querySelector('#beat-downloads');
-if (panel) {
+export function mountBeatDownloads(client) {
+  const panel = document.querySelector('#beat-downloads');
+  if (!panel) return;
   const status = panel.querySelector('[role=status]');
   const list = panel.querySelector('ul');
   let version = 0;
   try {
-    const client = await beatAccountClient();
     const render = async (session) => {
       const current = ++version;
       list.replaceChildren();
@@ -63,7 +63,7 @@ if (panel) {
         list.append(row);
       }
     };
-    client.auth.onAuthStateChange((_event, session) => setTimeout(() => void render(session), 0));
+    client.auth.onAuthStateChange((_event, session) => setTimeout(() => { void render(session); }, 0));
     panel.querySelector('[data-refresh-downloads]').addEventListener('click', async () => {
       const {data: {session}} = await client.auth.getSession();
       await render(session);
