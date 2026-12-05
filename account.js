@@ -190,9 +190,55 @@ function showAccountView() {
 window.addEventListener('hashchange', showAccountView);
 showAccountView();
 
+const artistProfile = get('artist-profile-form');
+const profileStatus = get('profile-status');
+const artistNameFields = ['firstName', 'lastName', 'artistName'];
+
+function loadArtistProfile(user) {
+  const profile = user?.user_metadata?.thinkin_artist_profile;
+  for (const name of artistNameFields) {
+    artistProfile.elements[name].value = typeof profile?.[name] === 'string' ? profile[name] : '';
+  }
+  artistProfile.elements.references.value = Array.isArray(profile?.references)
+    ? profile.references.filter(link => typeof link === 'string').join('\n') : '';
+  profileStatus.textContent = '';
+}
+
+artistProfile?.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!session || recovering) return;
+  const userId = session.user.id;
+  const values = new FormData(artistProfile);
+  const profile = Object.fromEntries(artistNameFields.map(name => [name, values.get(name).trim()]));
+  profile.references = [...new Set(values.get('references').split('\n').map(link => link.trim()).filter(Boolean))];
+  if (profile.references.some(link => {
+    try {
+      const url = new URL(link);
+      return !['https:', 'http:'].includes(url.protocol) || Boolean(url.username || url.password);
+    } catch { return true; }
+  })) {
+    profileStatus.textContent = 'Enter one valid http or https link per line.';
+    return;
+  }
+  const button = artistProfile.querySelector('button[type="submit"]');
+  button.disabled = true;
+  profileStatus.textContent = 'Saving your profile…';
+  try {
+    const {error} = await client.auth.updateUser({data: {thinkin_artist_profile: profile}});
+    if (session?.user.id === userId) profileStatus.textContent = error ? 'Could not save your profile. Try again.' : 'Profile saved.';
+  } catch {
+    if (session?.user.id === userId) profileStatus.textContent = 'Could not save your profile. Try again.';
+  } finally {
+    button.disabled = false;
+  }
+});
+
 function showSession(event, nextSession) {
   const previousUser = session?.user.id;
   session = nextSession;
+  if (artistProfile && (previousUser !== session?.user.id || event === 'INITIAL_SESSION')) {
+    loadArtistProfile(session?.user);
+  }
   if (event === 'PASSWORD_RECOVERY') recovering = true;
   if (!session) recovering = false;
   signIn.hidden = Boolean(session);
