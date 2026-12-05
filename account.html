@@ -8,9 +8,9 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="logo-fix.css?v=account-links">
-  <link rel="stylesheet" href="account.css?v=artist-profile">
+  <link rel="stylesheet" href="account.css?v=studio-overview">
   <link rel="stylesheet" href="admin-calendar.css">
-  <script type="module" src="account.js?v=artist-profile"></script>
+  <script type="module" src="account.js?v=studio-overview"></script>
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -46,13 +46,23 @@
       <div class="account-session"><div class="account-identity"><span>Signed in as</span><p id="signed-in-email"></p></div><a id="staff-bookings" href="admin.html" hidden>Booking admin</a><button type="button" class="account-text-button" id="sign-out">Sign out</button></div>
       <div class="account-dashboard">
         <nav class="account-navigation" aria-label="Account sections">
+          <a href="#overview" data-account-view="overview"><strong>Overview</strong><span>Your next studio session and downloads</span></a>
           <a href="#bookings" data-account-view="bookings"><strong>My bookings</strong><span>Sessions, prep and project work</span></a>
           <a href="#book" data-account-view="book"><strong>Book studio time</strong><span>Recording sessions and bundles</span></a>
           <a href="#profile" data-account-view="profile"><strong>Artist profile</strong><span>Names and reference tracks</span></a>
           <a href="#downloads" data-account-view="downloads"><strong>Beat downloads</strong><span>Purchased beats and licences</span></a>
         </nav>
         <div class="account-views">
-          <section id="bookings" class="account-card" aria-labelledby="booking-list-heading">
+          <section id="overview" class="account-card account-overview" hidden aria-labelledby="overview-heading">
+            <h2 id="overview-heading">Your studio overview</h2>
+            <div class="overview-grid">
+              <article><h3>Next session</h3><p id="overview-session" role="status">Checking your bookings…</p><a href="#bookings">View bookings</a></article>
+              <article><h3>Beat downloads</h3><p id="overview-downloads" role="status">Checking your downloads…</p><a href="#downloads">View downloads</a></article>
+              <article><h3>Artist profile</h3><p id="overview-profile">Add your artist name and reference tracks.</p><a href="#profile">Edit artist profile</a></article>
+            </div>
+            <p class="overview-book"><a class="button button-small" href="#book">Book studio time</a></p>
+          </section>
+          <section id="bookings" class="account-card" hidden aria-labelledby="booking-list-heading">
             <h2 id="booking-list-heading">My bookings</h2>
             <ul id="booking-list" class="account-bookings"></ul>
             <a href="#book" class="button button-small">Book studio time</a>
@@ -110,7 +120,20 @@
               <div class="field small"><label for="profile-first-name">First name</label><input id="profile-first-name" name="firstName" autocomplete="given-name" maxlength="80"></div>
               <div class="field small"><label for="profile-last-name">Surname</label><input id="profile-last-name" name="lastName" autocomplete="family-name" maxlength="80"></div>
               <div class="field"><label for="profile-artist-name">Artist name</label><input id="profile-artist-name" name="artistName" maxlength="100"></div>
-              <div class="field"><label for="profile-references">Reference tracks</label><textarea id="profile-references" name="references" rows="4" maxlength="2500" aria-describedby="profile-reference-help" placeholder="https://…"></textarea><p id="profile-reference-help">Add one track link per line. You can paste links from YouTube, Spotify, SoundCloud, or another website.</p></div>
+              <fieldset class="profile-track-field">
+                <legend>Reference tracks</legend>
+                <p id="profile-reference-help">Add a link and, if you like, a title and a note about what you want the studio to hear.</p>
+                <div id="profile-track-list"></div>
+                <button type="button" class="account-text-button" id="profile-add-track">Add reference track</button>
+              </fieldset>
+              <template id="profile-track-template">
+                <div class="profile-track-row" role="group">
+                  <label>Track title<input type="text" name="trackTitle" maxlength="120"></label>
+                  <label>Track link<input type="url" name="trackUrl" maxlength="2500" placeholder="https://…" aria-describedby="profile-reference-help"></label>
+                  <label class="profile-track-note">Note <span>(optional)</span><textarea name="trackNote" rows="2" maxlength="500"></textarea></label>
+                  <button type="button" class="account-text-button" data-remove-track>Remove track</button>
+                </div>
+              </template>
               <div class="account-actions"><button type="submit" class="button">Save profile</button></div>
               <p class="form-note" id="profile-status" role="status"></p>
             </form>
