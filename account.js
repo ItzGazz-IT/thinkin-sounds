@@ -1,4 +1,4 @@
-import { mountBeatDownloads } from './beat-downloads.js';
+import { mountBeatDownloads } from './beat-downloads.js?v=dashboard';
 import { projectUrl, publishableKey } from './account-config.js';
 import { studioBundles, bundleSessionLabel } from './booking-bundles.js';
 import { createOpenDaysPicker } from './open-days.js';
@@ -171,6 +171,24 @@ async function openLinkedProject(userId) {
     say('Could not open the linked project. Check Your bookings below.');
   }
 }
+
+const accountViews = [...document.querySelectorAll('[data-account-view]')];
+const accountParams = new URLSearchParams(location.search);
+
+function showAccountView() {
+  const requested = location.hash.slice(1);
+  const fallback = accountParams.has('downloads') ? 'downloads' : accountParams.has('bundle') ? 'book' : 'bookings';
+  const selected = accountViews.some(link => link.dataset.accountView === requested) ? requested : fallback;
+  for (const link of accountViews) {
+    const active = link.dataset.accountView === selected;
+    get(link.dataset.accountView).hidden = !active;
+    if (active) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+window.addEventListener('hashchange', showAccountView);
+showAccountView();
 
 function showSession(event, nextSession) {
   const previousUser = session?.user.id;
