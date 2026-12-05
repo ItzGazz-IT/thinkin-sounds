@@ -318,7 +318,23 @@
   .account-navigation span { display: none; }
 }
 
-.customer-account #profile-references { min-height: 100px; resize: vertical; font-size: 16px; }
 .customer-account #profile-reference-help { margin: 8px 0 0; color: #c8c0ce; font-size: .9rem; }
 .customer-account #profile-status { color: var(--yellow); font-size: .9rem; }
 .customer-account #profile-status:empty { display: none; }
+
+.account-overview { background: linear-gradient(145deg, #252033, #18141d 68%); }
+.overview-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.overview-grid article { background: #131017; border: 1px solid #ffffff25; border-radius: 10px; padding: 14px; }
+.overview-grid h3 { margin: 0 0 6px; font-size: 1rem; }
+.overview-grid p { margin: 0 0 10px; color: #e1d7e7; overflow-wrap: anywhere; }
+.overview-grid a { color: var(--yellow); text-underline-offset: 3px; }
+.overview-book { margin: 18px 0 0; }
+.profile-track-field { grid-column: 1 / -1; min-width: 0; padding: 12px; margin: 0; border: 1px solid #ffffff24; border-radius: 10px; }
+.profile-track-field legend { padding: 0 6px; font-weight: 700; }
+.profile-track-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; padding: 12px; margin: 10px 0; background: #131017; border: 1px solid #ffffff24; border-radius: 8px; }
+.profile-track-row label { display: grid; gap: 4px; font-size: .88rem; }
+.profile-track-row input, .profile-track-row textarea { width: 100%; color: #fff; background: #201a28; border: 1px solid #ffffff35; border-radius: 6px; padding: 8px; font: inherit; font-size: 16px; }
+.profile-track-row textarea { resize: vertical; }
+.profile-track-note { grid-column: 1 / -1; }
+.profile-track-row button { justify-self: start; }
+@media (max-width: 520px) { .profile-track-row { grid-template-columns: minmax(0, 1fr); } }
