@@ -8,46 +8,58 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="logo-fix.css?v=plain-controls">
-  <link rel="stylesheet" href="account.css?v=project-feedback">
+  <link rel="stylesheet" href="account.css?v=dashboard">
   <link rel="stylesheet" href="admin-calendar.css">
-  <script type="module" src="account.js?v=beat-downloads"></script>
+  <script type="module" src="account.js?v=dashboard"></script>
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header account-header">
     <a class="brand" href="index.html" aria-label="Thinkin’ Sounds home"><img src="assets/logos/logo-color-transparent.webp" alt="Thinkin’ Sounds" width="500" height="500"></a>
-    <a href="index.html">Studio home</a>
+    <nav class="account-header-links" aria-label="Studio navigation"><a href="index.html">Studio home</a><a href="beats.html">Beat shop</a></nav>
   </header>
-  <main class="account-main" id="main">
-    <p class="eyebrow">Thinkin’ Sounds</p>
-    <h1>Studio account</h1>
+  <main class="account-main customer-account" id="main">
+    <h1>My account</h1>
     <p id="account-status" role="status" aria-live="polite"></p>
     <noscript><p>Enable JavaScript to use studio accounts and bookings.</p></noscript>
-    <section id="sign-in-panel" hidden aria-labelledby="auth-title">
+    <section id="sign-in-panel" class="account-card account-auth" hidden aria-labelledby="auth-title">
       <h2 id="auth-title">Sign in or create an account</h2>
+      <p>Access your studio bookings, projects and beat downloads in one place.</p>
       <form id="auth-form">
         <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
         <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
         <div class="account-actions">
           <button class="button" name="intent" value="sign-in">Sign in</button>
           <button class="button button-light" name="intent" value="sign-up">Create account</button>
-          <button class="account-text-button" name="intent" value="reset" formnovalidate>Email a reset link</button>
+          <button class="account-text-button" name="intent" value="reset" formnovalidate>Forgot password?</button>
         </div>
       </form>
     </section>
-    <section id="reset-panel" hidden aria-labelledby="reset-title">
+    <section id="reset-panel" class="account-card account-auth" hidden aria-labelledby="reset-title">
       <h2 id="reset-title">Choose a new password</h2>
       <form id="reset-form">
         <div class="field"><label for="new-password">New password</label><input id="new-password" type="password" autocomplete="new-password" required minlength="8"></div>
         <div class="account-actions"><button class="button">Save password</button></div>
       </form>
     </section>
-    <section id="booking-panel" hidden aria-labelledby="booking-heading">
-      <div class="account-session"><p id="signed-in-email"></p><a id="staff-bookings" href="admin.html" hidden>Booking admin</a><button type="button" class="account-text-button" id="sign-out">Sign out</button></div>
+    <div id="booking-panel" hidden>
+      <div class="account-session"><div class="account-identity"><span>Signed in as</span><p id="signed-in-email"></p></div><a id="staff-bookings" href="admin.html" hidden>Booking admin</a><button type="button" class="account-text-button" id="sign-out">Sign out</button></div>
+      <div class="account-dashboard">
+        <nav class="account-navigation" aria-label="Account sections">
+          <a href="#bookings" data-account-view="bookings"><strong>My bookings</strong><span>Sessions, prep and project work</span></a>
+          <a href="#book" data-account-view="book"><strong>Book studio time</strong><span>Recording sessions and bundles</span></a>
+          <a href="#downloads" data-account-view="downloads"><strong>Beat downloads</strong><span>Purchased beats and licences</span></a>
+        </nav>
+        <div class="account-views">
+          <section id="bookings" class="account-card" aria-labelledby="booking-list-heading">
+            <h2 id="booking-list-heading">My bookings</h2>
+            <ul id="booking-list" class="account-bookings"></ul>
+            <a href="#book" class="button button-small">Book studio time</a>
+          </section>
+          <section id="book" class="account-card" hidden aria-labelledby="booking-heading">
       <h2 id="booking-heading">Book studio time</h2>
       <p>Request a recording session or choose a project bundle. The studio confirms each recording date after agreeing the scope and deposit.</p>
-      <p>Friday 17:00–midnight, Saturday 08:00–20:00, Sunday 08:00–17:00. All times are SAST.</p>
-      <p><a href="index.html?service=late-saturday#contact">Ask about a late Saturday session</a> or <a href="index.html#services">enquire about mixing, mastering, and other online services</a>.</p>
+      <details class="account-hours"><summary>Studio hours and other services</summary><p>Friday 17:00–midnight, Saturday 08:00–20:00, Sunday 08:00–17:00. All times are SAST.</p><p><a href="index.html?service=late-saturday#contact">Ask about a late Saturday session</a> or <a href="index.html#services">enquire about mixing, mastering, and other online services</a>.</p></details>
       <form id="booking-form">
         <div class="field"><label for="booking-package">What are you booking?</label>
           <select id="booking-package">
@@ -90,16 +102,22 @@
         <p id="second-availability-status" role="status" class="form-note" hidden></p>
         <div class="account-actions"><button class="button" id="request-booking" disabled>Request this session</button></div>
       </form>
-      <h2>Your bookings</h2>
-      <ul id="booking-list" class="account-bookings"></ul>
-    </section>
-    <p><a href="index.html#contact">Contact the studio</a> · <a href="booking-terms.html">Booking terms</a> · <a href="privacy.html">Privacy</a></p>
-    <section id="beat-downloads" class="account-panel" hidden aria-labelledby="beat-downloads-title">
-      <h2 id="beat-downloads-title">Your beat downloads</h2>
-      <p role="status"></p>
-      <ul></ul>
-      <button class="account-text-button" type="button" data-refresh-downloads>Refresh orders</button>
-    </section>
+          </section>
+          <section id="downloads" class="account-card" hidden aria-labelledby="beat-downloads-title">
+            <div id="beat-downloads" hidden>
+              <div class="account-card-heading">
+                <h2 id="beat-downloads-title">Beat downloads</h2>
+                <button class="account-text-button" type="button" data-refresh-downloads>Refresh orders</button>
+              </div>
+              <p role="status"></p>
+              <ul class="account-download-list"></ul>
+              <a href="beats.html" class="button button-small button-light">Browse beats</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <footer class="account-help"><a href="index.html#contact">Contact the studio</a><a href="booking-terms.html">Booking terms</a><a href="privacy.html">Privacy</a></footer>
   </main>
   <dialog class="decline-dialog workspace-dialog" id="project-workspace-dialog" aria-labelledby="project-workspace-title">
     <div class="workspace-dialog-inner">
