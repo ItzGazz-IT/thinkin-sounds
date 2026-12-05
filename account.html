@@ -8,9 +8,9 @@
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="logo-fix.css?v=account-links">
-  <link rel="stylesheet" href="account.css?v=dashboard">
+  <link rel="stylesheet" href="account.css?v=artist-profile">
   <link rel="stylesheet" href="admin-calendar.css">
-  <script type="module" src="account.js?v=dashboard"></script>
+  <script type="module" src="account.js?v=artist-profile"></script>
 </head>
 <body class="inner-page">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -48,6 +48,7 @@
         <nav class="account-navigation" aria-label="Account sections">
           <a href="#bookings" data-account-view="bookings"><strong>My bookings</strong><span>Sessions, prep and project work</span></a>
           <a href="#book" data-account-view="book"><strong>Book studio time</strong><span>Recording sessions and bundles</span></a>
+          <a href="#profile" data-account-view="profile"><strong>Artist profile</strong><span>Names and reference tracks</span></a>
           <a href="#downloads" data-account-view="downloads"><strong>Beat downloads</strong><span>Purchased beats and licences</span></a>
         </nav>
         <div class="account-views">
@@ -103,6 +104,17 @@
         <div class="account-actions"><button class="button" id="request-booking" disabled>Request this session</button></div>
       </form>
           </section>
+          <section id="profile" class="account-card" hidden aria-labelledby="profile-heading">
+            <h2 id="profile-heading">Artist profile</h2>
+            <form id="artist-profile-form">
+              <div class="field small"><label for="profile-first-name">First name</label><input id="profile-first-name" name="firstName" autocomplete="given-name" maxlength="80"></div>
+              <div class="field small"><label for="profile-last-name">Surname</label><input id="profile-last-name" name="lastName" autocomplete="family-name" maxlength="80"></div>
+              <div class="field"><label for="profile-artist-name">Artist name</label><input id="profile-artist-name" name="artistName" maxlength="100"></div>
+              <div class="field"><label for="profile-references">Reference tracks</label><textarea id="profile-references" name="references" rows="4" maxlength="2500" aria-describedby="profile-reference-help" placeholder="https://…"></textarea><p id="profile-reference-help">Add one track link per line. You can paste links from YouTube, Spotify, SoundCloud, or another website.</p></div>
+              <div class="account-actions"><button type="submit" class="button">Save profile</button></div>
+              <p class="form-note" id="profile-status" role="status"></p>
+            </form>
+          </section>
           <section id="downloads" class="account-card" hidden aria-labelledby="beat-downloads-title">
             <div id="beat-downloads" hidden>
               <div class="account-card-heading">
@@ -111,7 +123,7 @@
               </div>
               <p role="status"></p>
               <ul class="account-download-list"></ul>
-              <a href="beats.html" class="button button-small button-light">Browse beats</a>
+              <div class="account-actions"><a href="beats.html" class="button button-small button-light">Browse beats</a><a href="beat-licensing.html" class="account-text-button">View licence terms</a></div>
             </div>
           </section>
         </div>
