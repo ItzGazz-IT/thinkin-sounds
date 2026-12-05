@@ -230,3 +230,90 @@
 .workspace-feedback-entry strong { display: block; margin-top: 12px; }
 .workspace-feedback-entry p { white-space: pre-wrap; margin: 4px 0 12px; }
 .workspace-song-note .field { margin-top: 10px; }
+
+/* Customer account */
+.customer-account {
+  width: min(100%, 1120px);
+  padding-top: clamp(98px, 14vw, 140px);
+}
+.customer-account [hidden] { display: none !important; }
+.customer-account h1 { font-size: clamp(2.5rem, 6vw, 4.25rem); }
+.customer-account h2 { margin-bottom: 14px; }
+.account-header-links { display: flex; align-items: center; gap: clamp(12px, 4vw, 26px); }
+.account-header-links a { padding: 10px 0; }
+.customer-account #account-status:empty,
+.customer-account #beat-downloads [role="status"]:empty { display: none; }
+.customer-account .account-session {
+  margin: 0 0 20px;
+  padding: 12px 18px;
+  background: #18141d;
+  border: 1px solid #ffffff20;
+  border-radius: 12px;
+}
+.account-identity { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.account-identity span, .account-navigation span, .account-download-list li div span {
+  display: block;
+  color: #c8c0ce;
+  font-size: .88rem;
+}
+.account-identity p { margin: 2px 0 0; font-weight: 700; }
+.account-dashboard { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 20px; }
+.account-navigation { display: flex; flex-direction: column; gap: 8px; }
+.account-navigation a {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  background: #151219;
+  color: #fff;
+  text-decoration: none;
+}
+.account-navigation a:hover,
+.account-navigation a[aria-current="location"] {
+  border-color: var(--yellow);
+  background: #241e2e;
+}
+.account-navigation a[aria-current="location"] strong { color: var(--yellow); }
+.customer-account .account-card {
+  margin: 0 0 16px;
+  padding: clamp(16px, 4vw, 30px);
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  background: #18141d;
+  scroll-margin-top: 100px;
+}
+.customer-account .account-auth { max-width: 590px; }
+.customer-account form { padding: 0; margin: 20px 0 0; background: transparent; border: 0; }
+.customer-account input, .customer-account select { font-size: 16px; }
+.account-hours { padding: 12px 0; }
+.account-hours summary { cursor: pointer; color: var(--yellow); }
+.account-card-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.account-download-list { list-style: none; margin: 0 0 18px; padding: 0; }
+.account-download-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid #ffffff24;
+}
+.account-download-list strong { display: block; }
+.account-payment-pending { font-size: .85rem; color: #ffe5a3; background: #382b15; padding: 5px 9px; border-radius: 6px; }
+.customer-account #booking-list { margin-bottom: 18px; }
+.customer-account .account-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px 18px;
+  padding: 14px 0 0;
+  border: 0;
+  background: transparent;
+  font-size: .9rem;
+}
+@media (max-width: 680px) {
+  .account-dashboard { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .account-navigation { flex-direction: row; flex-wrap: wrap; }
+  .account-navigation a { flex: 1 1 auto; padding: 11px; font-size: .88rem; text-align: center; }
+  .account-navigation span { display: none; }
+}
