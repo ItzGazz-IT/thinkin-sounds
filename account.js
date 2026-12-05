@@ -107,6 +107,14 @@ async function loadBookings() {
     .select('id, starts_at, hours, headcount, status, bundle_code, bundle_session, bundle_tracks').order('starts_at', { ascending: false }).limit(100);
   if (request !== bookingRequest) return;
 
+  const upcoming = (data ?? []).filter(booking =>
+    ['requested', 'confirmed'].includes(booking.status) && Date.parse(booking.starts_at) > Date.now()
+  ).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+  const overviewSession = get('overview-session');
+  if (overviewSession) overviewSession.textContent = error ? 'Bookings could not be loaded.' : upcoming
+    ? `${dateTimeFormat.format(new Date(upcoming.starts_at))} · ${upcoming.status === 'confirmed' ? 'Confirmed' : 'Awaiting studio confirmation'}`
+    : 'You have no upcoming sessions.';
+
   bookingList.replaceChildren();
   if (error || !data.length) {
     const message = document.createElement('li');
@@ -177,7 +185,7 @@ const accountParams = new URLSearchParams(location.search);
 
 function showAccountView() {
   const requested = location.hash.slice(1);
-  const fallback = accountParams.has('downloads') ? 'downloads' : accountParams.has('bundle') ? 'book' : 'bookings';
+  const fallback = accountParams.has('downloads') ? 'downloads' : accountParams.has('bundle') ? 'book' : accountParams.has('project') ? 'bookings' : 'overview';
   const selected = accountViews.some(link => link.dataset.accountView === requested) ? requested : fallback;
   for (const link of accountViews) {
     const active = link.dataset.accountView === selected;
@@ -194,13 +202,67 @@ const artistProfile = get('artist-profile-form');
 const profileStatus = get('profile-status');
 const artistNameFields = ['firstName', 'lastName', 'artistName'];
 
+const profileTracks = get('profile-track-list');
+const trackTemplate = get('profile-track-template');
+
+function appendReferenceTrack(track = {}) {
+  const row = trackTemplate.content.firstElementChild.cloneNode(true);
+  row.querySelector('[name="trackTitle"]').value = track.title || '';
+  const url = row.querySelector('[name="trackUrl"]');
+  url.value = track.url || '';
+  row.querySelector('[name="trackNote"]').value = track.note || '';
+  row.querySelector('[data-remove-track]').addEventListener('click', () => {
+    const next = row.nextElementSibling || row.previousElementSibling;
+    row.remove();
+    (next?.querySelector('[name="trackUrl"]') || get('profile-add-track')).focus();
+  });
+  profileTracks.append(row);
+  return url;
+}
+
+get('profile-add-track')?.addEventListener('click', () => appendReferenceTrack().focus());
+
+function renderProfileSummary(profile) {
+  const target = get('overview-profile');
+  if (!target) return;
+  const count = Array.isArray(profile?.references) ? profile.references.length : 0;
+  const name = profile?.artistName || [profile?.firstName, profile?.lastName].filter(Boolean).join(' ');
+  target.textContent = name || count
+    ? [name, `${count} reference track${count === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+    : 'Add your artist name and reference tracks.';
+}
+
+async function refreshDownloadsOverview(userId) {
+  const target = get('overview-downloads');
+  if (!target) return;
+  target.textContent = 'Checking your downloads…';
+  try {
+    const { count, error } = await client.from('beat_download_orders')
+      .select('reference', { count: 'exact', head: true }).not('paid_at', 'is', null).eq('test_mode', false);
+    if (session?.user.id !== userId) return;
+    target.textContent = error ? 'Downloads could not be loaded.' : count
+      ? `${count} beat download${count === 1 ? '' : 's'} ready.`
+      : 'Your purchased beats will appear here.';
+  } catch {
+    if (session?.user.id === userId) target.textContent = 'Downloads could not be loaded.';
+  }
+}
+
 function loadArtistProfile(user) {
   const profile = user?.user_metadata?.thinkin_artist_profile;
   for (const name of artistNameFields) {
     artistProfile.elements[name].value = typeof profile?.[name] === 'string' ? profile[name] : '';
   }
-  artistProfile.elements.references.value = Array.isArray(profile?.references)
-    ? profile.references.filter(link => typeof link === 'string').join('\n') : '';
+  profileTracks.replaceChildren();
+  const details = Array.isArray(profile?.referenceTracks) ? profile.referenceTracks : [];
+  const links = Array.isArray(profile?.references) ? profile.references : [];
+  const savedTracks = details.filter(track => track && typeof track.url === 'string');
+  const savedUrls = new Set(savedTracks.map(track => track.url));
+  for (const track of savedTracks) appendReferenceTrack(track);
+  for (const url of new Set(links)) {
+    if (typeof url === 'string' && !savedUrls.has(url)) appendReferenceTrack({ url });
+  }
+  renderProfileSummary(profile);
   profileStatus.textContent = '';
 }
 
@@ -210,22 +272,30 @@ artistProfile?.addEventListener('submit', async event => {
   const userId = session.user.id;
   const values = new FormData(artistProfile);
   const profile = Object.fromEntries(artistNameFields.map(name => [name, values.get(name).trim()]));
-  profile.references = [...new Set(values.get('references').split('\n').map(link => link.trim()).filter(Boolean))];
-  if (profile.references.some(link => {
+  profile.referenceTracks = Array.from(profileTracks.children).map(row => ({
+    title: row.querySelector('[name="trackTitle"]').value.trim(),
+    url: row.querySelector('[name="trackUrl"]').value.trim(),
+    note: row.querySelector('[name="trackNote"]').value.trim(),
+  })).filter(track => track.title || track.url || track.note);
+  if (profile.referenceTracks.some(track => {
     try {
-      const url = new URL(link);
+      const url = new URL(track.url);
       return !['https:', 'http:'].includes(url.protocol) || Boolean(url.username || url.password);
     } catch { return true; }
   })) {
-    profileStatus.textContent = 'Enter one valid http or https link per line.';
+    profileStatus.textContent = 'Enter a valid http or https link for each reference track.';
     return;
   }
+  profile.references = [...new Set(profile.referenceTracks.map(track => track.url))];
   const button = artistProfile.querySelector('button[type="submit"]');
   button.disabled = true;
   profileStatus.textContent = 'Saving your profile…';
   try {
     const {error} = await client.auth.updateUser({data: {thinkin_artist_profile: profile}});
-    if (session?.user.id === userId) profileStatus.textContent = error ? 'Could not save your profile. Try again.' : 'Profile saved.';
+    if (session?.user.id === userId) {
+      profileStatus.textContent = error ? 'Could not save your profile. Try again.' : 'Profile saved.';
+      if (!error) renderProfileSummary(profile);
+    }
   } catch {
     if (session?.user.id === userId) profileStatus.textContent = 'Could not save your profile. Try again.';
   } finally {
@@ -245,6 +315,8 @@ function showSession(event, nextSession) {
   recovery.hidden = !recovering;
   bookings.hidden = !session || recovering;
   if (bookings.hidden) {
+    if (get('overview-session')) get('overview-session').textContent = 'Checking your bookings…';
+    if (get('overview-downloads')) get('overview-downloads').textContent = 'Checking your downloads…';
     for (const field of [slots, secondSlots]) {
       slotRequests.set(field, (slotRequests.get(field) || 0) + 1);
     }
@@ -280,6 +352,7 @@ function showSession(event, nextSession) {
     void loadAvailability(true);
     void loadBookings();
     void openLinkedProject(userId);
+    void refreshDownloadsOverview(userId);
   }
 }
 
