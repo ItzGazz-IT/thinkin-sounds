@@ -317,3 +317,8 @@
   .account-navigation a { flex: 1 1 auto; padding: 11px; font-size: .88rem; text-align: center; }
   .account-navigation span { display: none; }
 }
+
+.customer-account #profile-references { min-height: 100px; resize: vertical; font-size: 16px; }
+.customer-account #profile-reference-help { margin: 8px 0 0; color: #c8c0ce; font-size: .9rem; }
+.customer-account #profile-status { color: var(--yellow); font-size: .9rem; }
+.customer-account #profile-status:empty { display: none; }
