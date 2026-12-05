@@ -30,12 +30,19 @@ export function mountBeatDownloads(client) {
       if (!session) return;
       status.textContent = 'Loading your beat orders…';
       const {data, error} = await client.from('beat_download_orders')
-        .select('reference, beat_title, lease, test_mode, paid_at').order('created_at', { ascending: false }).limit(100);
+        .select('reference, beat_title, lease, amount, test_mode, paid_at').order('created_at', { ascending: false }).limit(100);
       if (version !== current) return;
       status.textContent = error ? 'Could not load your downloads.' : data.length ? '' : 'Your purchased beats will appear here.';
       for (const order of data ?? []) {
         const row = document.createElement('li');
-        row.textContent = order.beat_title + ' · ' + order.lease.toUpperCase() + (order.test_mode ? ' · Test order' : '');
+        const details = document.createElement('div');
+        const title = document.createElement('strong');
+        title.textContent = order.beat_title.replace(/^./, letter => letter.toUpperCase());
+        const licence = document.createElement('span');
+        const price = new Intl.NumberFormat('en-ZA', {style: 'currency', currency: 'ZAR'}).format(order.amount / 100);
+        licence.textContent = order.lease.toUpperCase() + ' lease · ' + price + (order.test_mode ? ' · Test order' : '');
+        details.append(title, licence);
+        row.append(details);
         if (order.paid_at) {
           const download = document.createElement('button');
           download.className = 'button button-small';
@@ -56,9 +63,12 @@ export function mountBeatDownloads(client) {
               download.disabled = false;
             }
           });
-          row.append(' ', download);
+          row.append(download);
         } else {
-          row.append(' · Awaiting payment confirmation');
+          const pending = document.createElement('span');
+          pending.className = 'account-payment-pending';
+          pending.textContent = 'Awaiting payment confirmation';
+          row.append(pending);
         }
         list.append(row);
       }
