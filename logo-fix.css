@@ -649,3 +649,81 @@ footer .legal-links { flex-wrap: wrap; font-size: 0.8rem; color: #aaa9b1; }
     display: none;
   }
 }
+
+/* Account links */
+.site-header .account-link-icon,
+.account-help .account-link-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+}
+.site-header .account-nav-link,
+.site-header .account-header-links a,
+.customer-account .account-help a {
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 1px solid #ffffff2e;
+  color: #fff;
+  background: #18151e;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+.site-header .account-nav-link,
+.site-header .account-header-links a {
+  padding: 0 13px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.site-header nav > .desktop-account-link.account-nav-link {
+  display: inline-flex;
+  color: #ffe18a;
+  border-color: #e6bf5b83;
+  background: #2b2215;
+}
+.site-header .account-header-links {
+  display: flex;
+  gap: 8px;
+}
+.site-header .account-header-links a,
+.customer-account .account-help a { display: inline-flex; }
+.site-header .account-header-links a .account-link-icon,
+.customer-account .account-help a .account-link-icon { color: #dcc7fc; }
+.site-header .account-header-links a:last-child {
+  border-color: #b78ce170;
+  background: #281b38;
+}
+.customer-account .account-help a {
+  padding: 0 12px;
+  border-radius: 8px;
+}
+.site-header a.account-nav-link:hover,
+.site-header .account-header-links a:hover,
+.customer-account .account-help a:hover {
+  color: #ffe18a;
+  background: #302619;
+  border-color: #f4cd68;
+}
+.site-header a.account-nav-link:focus-visible,
+.site-header .account-header-links a:focus-visible,
+.customer-account .account-help a:focus-visible {
+  outline: 2px solid #ffe18a;
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .site-header nav > .desktop-account-link.account-nav-link { display: none; }
+  .site-header .mobile-account-link.account-nav-link {
+    color: #ffe18a;
+    border-color: #e6bf5b83;
+    background: #2b2215;
+  }
+}
+@media (max-width: 430px) {
+  .site-header .account-header-links a,
+  .site-header .account-nav-link { padding-inline: 9px; gap: 5px; font-size: .79rem; }
+  .site-header .account-link-icon { width: 15px; height: 15px; }
+  .account-header .brand { min-width: 0; margin-right: 6px; }
+}
