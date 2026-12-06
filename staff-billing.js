@@ -127,6 +127,7 @@ export function createBillingWorkspace(client, onPaymentChange) {
       offset = 0;
       form.reset();
       status.textContent = 'Document saved.';
+      onPaymentChange();
       await load();
     } catch {
       if (attempt === version) status.textContent = 'Could not save the document. Try again.';
