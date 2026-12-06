@@ -42,3 +42,11 @@
   #billing-preview::backdrop { display: none; }
   .staff-document-actions { display: none; }
 }
+
+#summary-cards { margin-top: 1rem; }
+#summary-cards dd { margin: 0; font-size: 1.55rem; font-weight: 700; color: #fff; }
+#summary-cards dt { font-size: .86rem; color: #e8d2f8; }
+#summary-cards p { margin: 0; font-size: .85rem; }
+.invoice-controls { margin-top: 1.5rem; }
+#invoice-payment-form { margin-top: 1rem; }
+@media print { .invoice-controls { display: none !important; } }

@@ -1,10 +1,12 @@
+import { createInvoicePayments } from './staff-payments.js';
+
 const pageSize = 25;
 const get = id => document.getElementById(id);
 const money = new Intl.NumberFormat('en-ZA', { style: 'currency', currency: 'ZAR' });
 const documentLabel = doc => doc.kind === 'invoice' ? 'Invoice' : 'Quote';
 const reference = doc => (doc.kind === 'invoice' ? 'INV-' : 'QTE-') + String(doc.document_number).padStart(5, '0');
 
-export function createBillingWorkspace(client) {
+export function createBillingWorkspace(client, onPaymentChange) {
   const form = get('billing-form');
   const status = get('billing-result');
   const list = get('billing-list');
@@ -15,6 +17,8 @@ export function createBillingWorkspace(client) {
   let offset = 0;
   let id = crypto.randomUUID();
   let enabled = false;
+  const payments = createInvoicePayments(client, onPaymentChange);
+  dialog.addEventListener('close', payments.reset);
 
   function openDocument(doc) {
     const paper = get('billing-paper');
@@ -51,6 +55,7 @@ export function createBillingWorkspace(client) {
     get('billing-email-link').href = 'mailto:' + encodeURIComponent(doc.customer_email) +
       '?subject=' + encodeURIComponent(label + ' ' + number + ' | Thinkin’ Sounds') + '&body=' + encodeURIComponent(message);
     dialog.showModal();
+    payments.show(doc);
   }
 
   async function load() {
@@ -58,7 +63,7 @@ export function createBillingWorkspace(client) {
     previous.disabled = next.disabled = true;
     list.textContent = 'Loading documents…';
     const { data, error } = await client.from('studio_billing_documents')
-      .select('document_number,kind,customer_name,customer_email,description,due_on,amount_cents,notes,issued_on')
+      .select('id,document_number,kind,customer_name,customer_email,description,due_on,amount_cents,notes,issued_on')
       .order('document_number', { ascending: false }).range(offset, offset + pageSize);
     if (attempt !== version || !enabled) return;
     previous.disabled = offset === 0;
@@ -143,6 +148,7 @@ export function createBillingWorkspace(client) {
       offset = 0;
       id = crypto.randomUUID();
       if (dialog.open) dialog.close();
+      payments.reset();
       get('billing-paper').replaceChildren();
       get('billing-email-link').removeAttribute('href');
       form.reset();

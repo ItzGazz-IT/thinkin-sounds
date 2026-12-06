@@ -1,4 +1,4 @@
-import { createBillingWorkspace } from './staff-billing.js';
+import { createBillingWorkspace } from './staff-billing.js?v=payments';
 import { projectUrl, publishableKey } from './account-config.js';
 
 const get = id => document.getElementById(id);
@@ -36,10 +36,43 @@ function renderTable(target, headings, rows) {
 try {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
   const client = createClient(projectUrl, publishableKey);
-  const billing = createBillingWorkspace(client);
+  const billing = createBillingWorkspace(client, () => void loadSummary());
   let sessionVersion = 0;
   let activeUser = null;
   let transactionId = crypto.randomUUID();
+
+  async function loadSummary() {
+    const version = sessionVersion;
+    const cards = get('summary-cards');
+    const status = get('summary-status');
+    status.textContent = 'Loading sales figures…';
+    const { data, error } = await client.rpc('admin_sales_dashboard');
+    if (version !== sessionVersion || !activeUser) return;
+    if (error || !data) {
+      status.textContent = 'Sales figures could not load. Refresh to try again.';
+      return;
+    }
+    const metrics = [
+      ['Paid online sales', formatAmount(data.online_amount), data.online_count + ' paid orders'],
+      ['Offline sales with amounts', formatAmount(data.offline_amount), data.offline_count + ' recorded sales · ' + data.unrecorded_count + ' missing an amount'],
+      ['Confirmed invoice payments', formatAmount(data.invoice_confirmed), data.pending_count + ' payments awaiting confirmation'],
+      ['Outstanding invoice balance', formatAmount(data.invoice_balance), 'After confirmed payments']
+    ];
+    cards.replaceChildren(...metrics.map(([label, amount, note]) => {
+      const card = document.createElement('div');
+      card.className = 'staff-tile';
+      for (const [tag, value] of [['dt', label], ['dd', amount]]) {
+        const item = document.createElement(tag);
+        item.textContent = value;
+        card.append(item);
+      }
+      const detail = document.createElement('div');
+      detail.textContent = note;
+      card.append(detail);
+      return card;
+    }));
+    status.textContent = '';
+  }
 
   function createPager(name, headings, request, formatRow) {
     const target = get(name + '-sales');
@@ -102,6 +135,7 @@ try {
       result.textContent = 'Sale recorded.';
       manual.reset();
       await manual.load();
+      void loadSummary();
     } finally {
       submit.disabled = false;
     }
@@ -117,6 +151,8 @@ try {
     manual.reset();
     online.reset();
     billing.reset();
+    get('summary-cards').replaceChildren();
+    get('summary-status').textContent = '';
     form.reset();
     result.textContent = '';
     status.textContent = session ? 'Checking staff access…' : 'Sign in with your studio staff account.';
@@ -135,6 +171,7 @@ try {
       void manual.load();
       void online.load();
       billing.show();
+      void loadSummary();
     }, 0);
   });
 } catch {

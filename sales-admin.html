@@ -7,8 +7,8 @@
   <title>Accounts | Thinkin’ Sounds</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="account.css?v=project-feedback">
-  <link rel="stylesheet" href="staff-admin.css?v=1">
-  <script type="module" src="sales-admin.js?v=accounts"></script>
+  <link rel="stylesheet" href="staff-admin.css?v=payments">
+  <script type="module" src="sales-admin.js?v=payments"></script>
 </head>
 <body class="inner-page staff-app">
   <header class="staff-header">
@@ -29,7 +29,13 @@
     <p id="sales-status" role="status">Checking staff access…</p>
     <p id="sales-sign-in" hidden><a class="button" href="account.html">Sign in to your studio account</a></p>
     <div id="sales-workspace" hidden>
-      <nav class="staff-subnav" aria-label="Accounts navigation"><a href="#sales">Sales</a><a href="#billing">Invoices &amp; quotes</a></nav>
+      <nav class="staff-subnav" aria-label="Accounts navigation"><a href="#summary">Dashboard</a><a href="#sales">Sales</a><a href="#billing">Invoices &amp; quotes</a></nav>
+      <section class="sales-panel" id="summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading">Sales dashboard</h2>
+        <p>All-time figures in ZAR. Sales and invoice receipts are shown separately to avoid counting the same payment twice.</p>
+        <p id="summary-status" role="status"></p>
+        <dl id="summary-cards" class="staff-overview"></dl>
+      </section>
       <div id="sales">
       <section class="sales-panel" aria-labelledby="manual-heading">
         <h2 id="manual-heading">Record an offline sale</h2>
@@ -74,6 +80,18 @@
         <dialog id="billing-preview" class="decline-dialog staff-document" aria-label="Billing document preview">
           <div class="staff-document-actions"><button id="billing-close" class="button button-small" type="button">Close</button><button id="billing-print" class="button button-small" type="button">Print / Save PDF</button><a id="billing-email-link" class="button button-small">Open email draft</a></div>
           <article id="billing-paper"></article>
+          <section id="invoice-payments" class="invoice-controls" hidden aria-labelledby="invoice-payments-heading">
+            <h3 id="invoice-payments-heading">Invoice payments</h3>
+            <p id="invoice-payment-status" role="status"></p>
+            <div id="invoice-payment-list" class="sales-scroll"></div>
+            <form id="invoice-payment-form">
+              <div class="field"><label for="invoice-payment-date">Payment date</label><input id="invoice-payment-date" name="received_on" type="date" required></div>
+              <div class="field"><label for="invoice-payment-amount">Amount received (ZAR)</label><input id="invoice-payment-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" required></div>
+              <div class="field"><label for="invoice-payment-method">Method</label><select id="invoice-payment-method" name="method"><option>Cash</option><option>EFT</option><option>Other</option></select></div>
+              <div class="field"><label for="invoice-payment-reference">Reference (optional)</label><input id="invoice-payment-reference" name="reference" maxlength="140"></div>
+              <button class="button" type="submit">Record pending payment</button>
+            </form>
+          </section>
         </dialog>
       </section>
     </div>
