@@ -4,29 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Sales Admin | Thinkin’ Sounds</title>
+  <title>Accounts | Thinkin’ Sounds</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="account.css?v=project-feedback">
-  <script type="module" src="sales-admin.js"></script>
-  <style>
-    [hidden] { display: none !important; }
-    .sales-scroll { overflow-x: auto; }
-    .sales-scroll table { width: 100%; border-collapse: collapse; }
-    .sales-scroll th, .sales-scroll td { padding: .7rem; text-align: left; border-bottom: 1px solid #ffffff33; }
-    .sales-panel { margin-block: 2rem; }
-  </style>
+  <link rel="stylesheet" href="staff-admin.css?v=1">
+  <script type="module" src="sales-admin.js?v=accounts"></script>
 </head>
-<body class="inner-page">
-  <header class="site-header account-header">
-    <a class="brand" href="index.html" aria-label="Thinkin’ Sounds home"><img src="assets/logos/logo-color-transparent.webp" alt="Thinkin’ Sounds" width="500" height="500"></a>
-    <a href="admin.html">Booking admin</a>
-    <a href="account.html">Studio account</a>
+<body class="inner-page staff-app">
+  <header class="staff-header">
+    <div class="staff-bar">
+      <a class="staff-brand" href="admin.html"><img src="assets/logos/logo-color-transparent.webp" alt="" width="48" height="48"><span>Thinkin’ Sounds<small>Studio Admin</small></span></a>
+      <a class="staff-account" href="account.html">My studio account</a>
+    </div>
+    <nav class="staff-nav" aria-label="Admin navigation">
+      <a href="admin.html#overview">Overview</a>
+      <a href="admin.html#calendar">Calendar</a>
+      <a href="admin.html#bookings">Bookings</a>
+      <a href="sales-admin.html" aria-current="page">Accounts</a>
+    </nav>
   </header>
-  <main class="account-main">
-    <h1>Sales admin</h1>
+  <main class="account-main staff-main" id="main">
+    <p class="staff-kicker">Studio finances</p>
+    <h1>Accounts</h1>
     <p id="sales-status" role="status">Checking staff access…</p>
     <p id="sales-sign-in" hidden><a class="button" href="account.html">Sign in to your studio account</a></p>
     <div id="sales-workspace" hidden>
+      <nav class="staff-subnav" aria-label="Accounts navigation"><a href="#sales">Sales</a><a href="#billing">Invoices &amp; quotes</a></nav>
+      <div id="sales">
       <section class="sales-panel" aria-labelledby="manual-heading">
         <h2 id="manual-heading">Record an offline sale</h2>
         <form id="manual-sales-form">
@@ -49,6 +53,28 @@
         <h2>Paid online beat orders</h2><div id="online-sales" class="sales-scroll"></div>
         <button class="button button-small" type="button" id="online-prev">Previous</button>
         <button class="button button-small" type="button" id="online-next">Next</button>
+      </section>
+      </div>
+      <section class="sales-panel" id="billing" aria-labelledby="billing-heading">
+        <h2 id="billing-heading">Invoices &amp; quotes</h2>
+        <form id="billing-form">
+          <div class="field"><label for="billing-kind">Document</label><select id="billing-kind" name="kind"><option value="invoice">Invoice</option><option value="quote">Quote</option></select></div>
+          <div class="field"><label for="billing-name">Client or company</label><input id="billing-name" name="customer_name" maxlength="120" required></div>
+          <div class="field"><label for="billing-email">Client email</label><input id="billing-email" name="customer_email" type="email" maxlength="254" required></div>
+          <div class="field"><label for="billing-description">Beat or service</label><input id="billing-description" name="description" maxlength="240" required></div>
+          <div class="field"><label for="billing-date">Due or expiry date</label><input id="billing-date" name="due_on" type="date"></div>
+          <div class="field"><label for="billing-amount">Total in rand</label><input id="billing-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01" required></div>
+          <div class="field"><label for="billing-notes">Notes or payment instructions</label><textarea id="billing-notes" name="notes" rows="3" maxlength="1200"></textarea></div>
+          <button class="button" type="submit">Save document</button>
+          <p id="billing-result" role="status"></p>
+        </form>
+        <h3>Saved documents</h3>
+        <div id="billing-list" class="sales-scroll"></div>
+        <div class="staff-pager"><button id="billing-prev" class="button button-small" type="button">Previous</button><button id="billing-next" class="button button-small" type="button">Next</button></div>
+        <dialog id="billing-preview" class="decline-dialog staff-document" aria-label="Billing document preview">
+          <div class="staff-document-actions"><button id="billing-close" class="button button-small" type="button">Close</button><button id="billing-print" class="button button-small" type="button">Print / Save PDF</button><a id="billing-email-link" class="button button-small">Open email draft</a></div>
+          <article id="billing-paper"></article>
+        </dialog>
       </section>
     </div>
   </main>

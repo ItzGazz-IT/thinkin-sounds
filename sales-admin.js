@@ -1,3 +1,4 @@
+import { createBillingWorkspace } from './staff-billing.js';
 import { projectUrl, publishableKey } from './account-config.js';
 
 const get = id => document.getElementById(id);
@@ -35,6 +36,7 @@ function renderTable(target, headings, rows) {
 try {
   const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm');
   const client = createClient(projectUrl, publishableKey);
+  const billing = createBillingWorkspace(client);
   let sessionVersion = 0;
   let activeUser = null;
   let transactionId = crypto.randomUUID();
@@ -114,6 +116,7 @@ try {
     signIn.hidden = !!session;
     manual.reset();
     online.reset();
+    billing.reset();
     form.reset();
     result.textContent = '';
     status.textContent = session ? 'Checking staff access…' : 'Sign in with your studio staff account.';
@@ -131,6 +134,7 @@ try {
       workspace.hidden = false;
       void manual.load();
       void online.load();
+      billing.show();
     }, 0);
   });
 } catch {

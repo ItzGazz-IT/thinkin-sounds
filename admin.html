@@ -5,25 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#09090b">
-  <title>Booking Admin | Thinkin’ Sounds</title>
+  <title>Studio Admin | Thinkin’ Sounds</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="logo-fix.css?v=booking-admin">
   <link rel="stylesheet" href="account.css?v=project-feedback">
   <link rel="stylesheet" href="admin-calendar.css">
+  <link rel="stylesheet" href="staff-admin.css?v=1">
+  <script type="module" src="staff-navigation.js"></script>
   <script type="module" src="admin.js?v=project-feedback"></script>
 </head>
-<body class="inner-page">
+<body class="inner-page staff-app" data-view="overview">
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header account-header">
-    <a class="brand" href="index.html" aria-label="Thinkin’ Sounds home"><img src="assets/logos/logo-color-transparent.webp" alt="Thinkin’ Sounds" width="500" height="500"></a>
-    <a href="account.html">Studio account</a>
+  <header class="staff-header">
+    <div class="staff-bar">
+      <a class="staff-brand" href="admin.html"><img src="assets/logos/logo-color-transparent.webp" alt="" width="48" height="48"><span>Thinkin’ Sounds<small>Studio Admin</small></span></a>
+      <a class="staff-account" href="account.html">My studio account</a>
+    </div>
+    <nav class="staff-nav" aria-label="Admin navigation">
+      <a href="admin.html#overview" data-staff-tab="overview">Overview</a>
+      <a href="admin.html#calendar" data-staff-tab="calendar">Calendar</a>
+      <a href="admin.html#bookings" data-staff-tab="bookings">Bookings</a>
+      <a href="sales-admin.html">Accounts</a>
+    </nav>
   </header>
-  <main class="account-main" id="main">
-    <p class="eyebrow">Studio staff</p>
-    <h1>Booking admin</h1>
+  <main class="account-main staff-main" id="main">
+    <p class="staff-kicker">Studio operations</p>
+    <h1 id="staff-title">Overview</h1>
     <p id="admin-status" role="status" aria-live="polite">Checking staff access…</p>
     <p id="admin-login" hidden><a class="button" href="account.html">Sign in to your studio account</a></p>
+    <section class="staff-overview" id="overview" aria-label="Admin shortcuts">
+      <a class="staff-tile" href="#calendar"><strong>Studio calendar</strong><span>See confirmed sessions and block studio time.</span><span aria-hidden="true">→</span></a>
+      <a class="staff-tile" href="#bookings"><strong>Booking requests</strong><span>Manage requests and open client project workspaces.</span><span aria-hidden="true">→</span></a>
+      <a class="staff-tile" href="sales-admin.html"><strong>Accounts</strong><span>Review online and offline sales and prepare billing documents.</span><span aria-hidden="true">→</span></a>
+    </section>
     <section id="studio-calendar" hidden aria-labelledby="calendar-heading">
       <div class="account-session">
         <h2 id="calendar-heading">Studio calendar</h2>
@@ -51,7 +66,6 @@
       </form>
     </section>
     <section id="admin-bookings" hidden aria-labelledby="requests-heading">
-      <p><a class="button button-small button-light" href="sales-admin.html">Open sales admin</a></p>
       <div class="account-session">
         <h2 id="requests-heading">Booking requests</h2>
         <button id="refresh-bookings" class="account-text-button" type="button">Refresh</button>
