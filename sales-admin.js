@@ -119,7 +119,7 @@ try {
     status.textContent = session ? 'Checking staff access…' : 'Sign in with your studio staff account.';
     if (!session) return;
     setTimeout(async () => {
-      const { data, error } = await client.rpc('is_studio_admin');
+      const { data, error } = await client.rpc('is_studio_sales_admin');
       if (version !== sessionVersion) return;
       if (data !== true || error) {
         status.textContent = error ? 'Staff access could not be verified.' : 'This account does not have staff access.';
