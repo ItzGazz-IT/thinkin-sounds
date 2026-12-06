@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Sales Admin | Thinkin’ Sounds</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="account.css?v=project-feedback">
+  <script type="module" src="sales-admin.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .sales-scroll { overflow-x: auto; }
+    .sales-scroll table { width: 100%; border-collapse: collapse; }
+    .sales-scroll th, .sales-scroll td { padding: .7rem; text-align: left; border-bottom: 1px solid #ffffff33; }
+    .sales-panel { margin-block: 2rem; }
+  </style>
+</head>
+<body class="inner-page">
+  <header class="site-header account-header">
+    <a class="brand" href="index.html" aria-label="Thinkin’ Sounds home"><img src="assets/logos/logo-color-transparent.webp" alt="Thinkin’ Sounds" width="500" height="500"></a>
+    <a href="admin.html">Booking admin</a>
+    <a href="account.html">Studio account</a>
+  </header>
+  <main class="account-main">
+    <h1>Sales admin</h1>
+    <p id="sales-status" role="status">Checking staff access…</p>
+    <p id="sales-sign-in" hidden><a class="button" href="account.html">Sign in to your studio account</a></p>
+    <div id="sales-workspace" hidden>
+      <section class="sales-panel" aria-labelledby="manual-heading">
+        <h2 id="manual-heading">Record an offline sale</h2>
+        <form id="manual-sales-form">
+          <div class="field"><label for="sale-date">Sale date</label><input id="sale-date" name="sale_date" type="date" required></div>
+          <div class="field"><label for="sale-artist">Customer or artist</label><input id="sale-artist" name="artist" maxlength="120" required></div>
+          <div class="field"><label for="sale-item">Beat or service</label><input id="sale-item" name="item" maxlength="160" required></div>
+          <div class="field"><label for="sale-licence">Licence (optional)</label><input id="sale-licence" name="licence" maxlength="100"></div>
+          <div class="field"><label for="sale-method">Payment method</label><select id="sale-method" name="payment_method"><option>Cash</option><option>EFT</option><option>Other</option></select></div>
+          <div class="field"><label for="sale-amount">Amount received in rand (optional)</label><input id="sale-amount" name="amount" type="number" min="0.01" max="1000000" step="0.01"></div>
+          <button class="button" type="submit">Record sale</button>
+          <p id="sale-result" role="status"></p>
+        </form>
+      </section>
+      <section class="sales-panel">
+        <h2>Offline sales</h2><div id="manual-sales" class="sales-scroll"></div>
+        <button class="button button-small" type="button" id="manual-prev">Previous</button>
+        <button class="button button-small" type="button" id="manual-next">Next</button>
+      </section>
+      <section class="sales-panel">
+        <h2>Paid online beat orders</h2><div id="online-sales" class="sales-scroll"></div>
+        <button class="button button-small" type="button" id="online-prev">Previous</button>
+        <button class="button button-small" type="button" id="online-next">Next</button>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
