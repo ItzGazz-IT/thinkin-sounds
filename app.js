@@ -45,7 +45,7 @@ if (enquiryForm) {
       `Name / artist: ${value('name')}`,
       `Contact: ${value('contact')}`,
       `Service: ${value('service')}`,
-      ...(value('beat') ? [`Beat: ${value('beat')} by ItzGazz`] : []),
+      ...(value('beat') ? [`Beat: ${value('beat')}`] : []),
       `Track count: ${value('tracks')||'Not specified'}`,
       `Preferred date: ${value('preferred_date')||'Flexible'}`,
       `Target release: ${value('release_date')||'Not specified'}`,
@@ -86,6 +86,7 @@ updateScrollUI();
 const beatList = document.querySelector('[data-beat-list]');
 if (beatList) {
   const tracks = [
+    ["ebbs-flows", "Ebbs &amp; Flows", 107, "C minor", "LaCASA", 45],
     ["blacktop", "Blacktop", 141, "F♯ minor"],
     ["cold-intentions", "Cold Intentions", 82, "B♭ minor"],
     ["dead-of-night", "Dead of Night", 70, "A♭ major"],
@@ -136,20 +137,20 @@ if (beatList) {
     }
   }
 
-  beatList.innerHTML = lineup.map(([slug, title, bpm, key]) => `
-    <li class="beat-card">
+  beatList.innerHTML = lineup.map(([slug, title, bpm, key, producer = "ItzGazz", previewSeconds = 90]) => `
+    <li class="beat-card" id="${slug}">
       <img src="assets/beats/${slug}.webp" alt="" width="400" height="400" loading="lazy" decoding="async">
       <div class="beat-card-details">
         <h3 class="beat-title">${title}</h3>
-        <p>ItzGazz · ≈ ${bpm} BPM · ${key}</p>
+        <p>${producer} · ≈ ${bpm} BPM · ${key}</p>
         <audio preload="none" src="assets/beats/${slug}.mp3"></audio>
         <div class="beat-player">
           <button class="beat-play" type="button" aria-label="Play ${title}">Play</button>
-          <input class="beat-seek" type="range" min="0" max="90" step="0.1" value="0" aria-label="Seek in ${title}" disabled>
-          <span class="beat-time" aria-hidden="true">1:30</span>
+          <input class="beat-seek" type="range" min="0" max="${previewSeconds}" step="0.1" value="0" aria-label="Seek in ${title}" disabled>
+          <span class="beat-time" aria-hidden="true">${previewSeconds === 45 ? "0:45" : "1:30"}</span>
         </div>
         <p class="beat-error" role="status" hidden></p>
-        <a class="beat-enquire" href="index.html?beat=${encodeURIComponent(title)}#contact" aria-label="Talk beats about ${title}">Talk beats</a>
+        <a class="beat-enquire" href="index.html?beat=${encodeURIComponent(title.replaceAll("&amp;", "&"))}#contact" aria-label="Talk beats about ${title}">Talk beats</a>
       </div>
     </li>`).join('');
 }
