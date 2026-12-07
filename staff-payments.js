@@ -10,10 +10,12 @@ export function createInvoicePayments(client, onChange) {
   const list = get('invoice-payment-list');
   let invoice;
   let version = 0;
+  let invoiceVersion = 0;
   let pendingId;
 
   function reset() {
     version++;
+    invoiceVersion++;
     invoice = null;
     section.hidden = true;
     form.reset();
@@ -80,7 +82,7 @@ export function createInvoicePayments(client, onChange) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!invoice) return;
-    const attempt = version;
+    const attempt = invoiceVersion;
     const fields = new FormData(form);
     const button = form.querySelector('button[type=submit]');
     button.disabled = true;
@@ -93,7 +95,7 @@ export function createInvoicePayments(client, onChange) {
         payment_method: fields.get('method'),
         payment_reference: fields.get('reference')
       });
-      if (attempt !== version) return;
+      if (attempt !== invoiceVersion) return;
       if (error) {
         status.textContent = error.message;
         return;

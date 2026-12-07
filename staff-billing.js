@@ -119,7 +119,17 @@ export function createBillingWorkspace(client, onPaymentChange) {
     try {
       const { error } = await client.from('studio_billing_documents').insert(doc);
       if (attempt !== version) return;
-      if (error && error.code !== '23505') {
+      if (error?.code === '23505') {
+        const { data: stored, error: readError } = await client.from('studio_billing_documents')
+          .select(Object.keys(doc).join(',')).eq('id', doc.id).maybeSingle();
+        if (attempt !== version) return;
+        if (readError || !stored || Object.keys(doc).some(key => stored[key] !== doc[key])) {
+          status.textContent = 'A document already used this submission ID. Check saved documents before submitting again.';
+          id = crypto.randomUUID();
+          await load();
+          return;
+        }
+      } else if (error) {
         status.textContent = 'Could not save the document. Check the fields and try again.';
         return;
       }

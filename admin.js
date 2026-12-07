@@ -24,6 +24,15 @@ const studioTime = new Intl.DateTimeFormat('en-ZA', {
 });
 let bookingToMove;
 let rescheduleLoadId = 0;
+function clearBookingDialogs() {
+  rescheduleLoadId++;
+  reasonAction = bookingToMove = null;
+  if (declineDialog.open) declineDialog.close();
+  if (rescheduleDialog.open) rescheduleDialog.close();
+  declineReason.value = rescheduleDate.value = '';
+  rescheduleSlot.replaceChildren();
+  rescheduleStatus.textContent = get('reschedule-current').textContent = '';
+}
 const formatter = new Intl.DateTimeFormat('en-ZA', {
   timeZone: 'Africa/Johannesburg', dateStyle: 'full', timeStyle: 'short'
 });
@@ -151,6 +160,7 @@ declineDialog.addEventListener('cancel', event => {
 });
 get('decline-form').addEventListener('submit', event => {
   event.preventDefault();
+  if (!reasonAction) return;
   const reason = declineReason.value.trim();
   if (!reason) {
     declineReason.setCustomValidity('Enter a reason for the customer.');
@@ -165,7 +175,7 @@ async function loadRescheduleSlots() {
   rescheduleSlot.replaceChildren(new Option('Choose an available time', ''));
   rescheduleSlot.disabled = rescheduleSubmit.disabled = true;
   rescheduleStatus.textContent = '';
-  if (!rescheduleDate.value) return;
+  if (!rescheduleDate.value || !bookingToMove) return;
   rescheduleStatus.textContent = 'Checking available times…';
   try {
     const { data, error } = await client.rpc('admin_reschedule_availability', {
@@ -191,7 +201,7 @@ get('cancel-reschedule').addEventListener('click', () => rescheduleDialog.close(
 rescheduleDialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
 get('reschedule-form').addEventListener('submit', async event => {
   event.preventDefault();
-  if (busy || !rescheduleSlot.value) return;
+  if (busy || !bookingToMove || !rescheduleSlot.value) return;
   busy = true;
   const request = {
     booking_id: bookingToMove.id,
@@ -231,6 +241,7 @@ async function loadBookings(message = '') {
       section.hidden = true;
       calendar.hide();
       workspace.close();
+      clearBookingDialogs();
       list.replaceChildren();
       status.textContent = 'This studio account does not have staff access.';
     } else {
@@ -272,6 +283,7 @@ try {
       section.hidden = true;
       calendar.hide();
       workspace.close();
+      clearBookingDialogs();
       list.replaceChildren();
       get('admin-login').hidden = false;
       status.textContent = 'Sign in with your studio staff account.';

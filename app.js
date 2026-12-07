@@ -33,6 +33,7 @@ if (enquiryForm) {
   } else if (enquiryParams.get('service') === 'custom-beat') {
     serviceField.value = 'Custom beat';
   }
+  enquiryForm.querySelector('button[type=submit]').disabled = false;
   enquiryForm.addEventListener('submit',event=>{
     event.preventDefault();
     const form=event.currentTarget;

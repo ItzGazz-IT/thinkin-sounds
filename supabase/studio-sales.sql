@@ -7,9 +7,9 @@ revoke all on studio_private.sales_admins from public, anon, authenticated;
 create or replace function public.is_studio_sales_admin()
 returns boolean
 language sql stable security definer set search_path = ''
-as $
+as $$
   select exists (select 1 from studio_private.sales_admins where user_id = auth.uid());
-$;
+$$;
 revoke all on function public.is_studio_sales_admin() from public, anon, authenticated;
 grant execute on function public.is_studio_sales_admin() to authenticated;
 

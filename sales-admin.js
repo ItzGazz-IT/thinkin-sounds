@@ -116,7 +116,7 @@ try {
     submit.disabled = true;
     result.textContent = 'Saving sale…';
     try {
-      const { error } = await client.from('studio_manual_sales').insert({
+      const sale = {
         id: transactionId,
         sale_date: fields.get('sale_date'),
         artist: fields.get('artist').trim(),
@@ -124,9 +124,22 @@ try {
         licence: fields.get('licence').trim() || null,
         payment_method: fields.get('payment_method'),
         amount_cents: amount ? Math.round(Number(amount) * 100) : null
-      });
+      };
+      const { error } = await client.from('studio_manual_sales').insert(sale);
       if (version !== sessionVersion) return;
-      if (error && error.code !== '23505') {
+      if (error?.code === '23505') {
+        const { data: stored, error: readError } = await client.from('studio_manual_sales')
+          .select(Object.keys(sale).join(',')).eq('id', sale.id).maybeSingle();
+        if (version !== sessionVersion) return;
+        if (readError || !stored || Object.keys(sale).some(key => stored[key] !== sale[key])) {
+          result.textContent = 'A sale already used this submission ID. Check recorded sales before submitting again.';
+          transactionId = crypto.randomUUID();
+          manual.reset();
+          await manual.load();
+          void loadSummary();
+          return;
+        }
+      } else if (error) {
         result.textContent = 'The sale could not be saved. Check the details and try again.';
         return;
       }

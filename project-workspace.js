@@ -60,15 +60,17 @@ export function createProjectWorkspace(client, staff = false) {
 
   async function submit(control, action, renderAfterSave) {
     if (saving) return;
+    const attempt = version;
     saving = true;
     control.disabled = true;
     try {
       const { error } = await action();
+      if (attempt !== version || !dialog.open) return;
       if (error) throw error;
       status.textContent = 'Saved.';
       if (renderAfterSave) await renderAfterSave();
     } catch (error) {
-      status.textContent = error.message || 'Could not save. Try again.';
+      if (attempt === version && dialog.open) status.textContent = error.message || 'Could not save. Try again.';
     } finally {
       saving = false;
       control.disabled = false;
