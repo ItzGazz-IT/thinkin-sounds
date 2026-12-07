@@ -131,7 +131,14 @@ try {
         const { data: stored, error: readError } = await client.from('studio_manual_sales')
           .select(Object.keys(sale).join(',')).eq('id', sale.id).maybeSingle();
         if (version !== sessionVersion) return;
-        if (readError || !stored || Object.keys(sale).some(key => stored[key] !== sale[key])) {
+        if (readError || !stored) {
+          result.textContent = 'Could not verify whether the sale was saved. Check the list before trying again.';
+          manual.reset();
+          await manual.load();
+          void loadSummary();
+          return;
+        }
+        if (Object.keys(sale).some(key => stored[key] !== sale[key])) {
           result.textContent = 'A sale already used this submission ID. Check recorded sales before submitting again.';
           transactionId = crypto.randomUUID();
           manual.reset();

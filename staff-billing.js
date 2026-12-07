@@ -123,7 +123,12 @@ export function createBillingWorkspace(client, onPaymentChange) {
         const { data: stored, error: readError } = await client.from('studio_billing_documents')
           .select(Object.keys(doc).join(',')).eq('id', doc.id).maybeSingle();
         if (attempt !== version) return;
-        if (readError || !stored || Object.keys(doc).some(key => stored[key] !== doc[key])) {
+        if (readError || !stored) {
+          status.textContent = 'Could not verify whether the document was saved. Check the list before trying again.';
+          await load();
+          return;
+        }
+        if (Object.keys(doc).some(key => stored[key] !== doc[key])) {
           status.textContent = 'A document already used this submission ID. Check saved documents before submitting again.';
           id = crypto.randomUUID();
           await load();
